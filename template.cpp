@@ -94,33 +94,118 @@ private:
     Difficulty difficulty;
 
     int minimax(const Board& board, bool isMaximizing) const {
-        // Person 3
-        return 0;
+        // human mark
+        char hSymbol = ' ';
+        if(this->getSymbol() == 'O'){
+            hSymbol = 'X';
+        }else{
+            hSymbol = 'O';
+        }
+        // terminal states
+        int score = evaluateBoard(board);
+        if(score!=0){
+            return score;
+        }
+        if(board.isFull()){
+            return score;
+        }
+        // recursion
+        if(isMaximizing){   // the computer
+            int big = -1000;
+            for(int i = 0; i<board.getSize(); i++){
+                for(int j = 0; j<board.getSize(); j++){
+                    if(board.getCell(i,j)==' '){
+                        Board copy = board;
+                        copy.makeMove(i,j,this->getSymbol());
+                        big = max(big,minimax(copy,false));
+                    }
+                }
+            }
+            return big;
+        }else{              // the player
+            int small = 1000;
+            for(int i = 0; i<board.getSize(); i++){
+                for(int j = 0; j<board.getSize(); j++){
+                    if(board.getCell(i,j)==' '){
+                        Board copy = board;
+                        copy.makeMove(i,j,hSymbol);
+                        small = min(small,minimax(copy,true));
+                    }
+                }
+            }
+            return small;
+        }
     }
 
 public:
     AIPlayer(const std::string& name, char symbol, Difficulty difficulty)
         : Player(name, symbol) {
-        // Person 3
+        this->difficulty = difficulty;
     }
     void getMove(int& row, int& col) override {
-        // Person 3
+        // can't use it due to the board constraint.
     }
     void setDifficulty(Difficulty newDifficulty) {
-        // Person 3
+        this->difficulty = newDifficulty;
     }
     void getRandomMove(const Board& board, int& row, int& col) const {
-        // Person 3
+        vector<vector<int>> possibilities;
+        for(int i = 0; i<board.getSize(); i++){
+            for(int j = 0; j<board.getSize(); j++){
+                if(board.getCell(i,j) == ' '){
+                    possibilities.push_back({i,j});
+                }
+            }
+        }
+        if(possibilities.empty()){
+            row = -1;
+            col = -1;
+            return;
+        }
+        int index = rand() % possibilities.size();
+        row = possibilities[index][0];
+        col =possibilities[index][1];
     }
     void getBestMove(Board& board, int& row, int& col) const {
-        // Person 3
+        int bestScore = -1000;
+        row = col = -1;
+        for(int i = 0; i<board.getSize(); i++){
+            for(int j = 0; j<board.getSize(); j++){
+                if(board.getCell(i,j)==' '){
+                    Board copy = board;
+                    copy.makeMove(i,j,this->getSymbol());
+                    int score = minimax(copy,false);
+                    if(score > bestScore){
+                        bestScore = score;
+                        row = i;
+                        col = j;
+                    }
+                }
+            }
+        }
+
     }
     int evaluateBoard(const Board& board) const {
-        // Person 3
+        if(board.checkWin(this->getSymbol())){
+            return 10;
+        }
+
+        char hSymbol = ' ';
+        if(this->getSymbol() == 'O'){
+            hSymbol = 'X';
+        }else{
+            hSymbol = 'O';
+        }
+
+        if(board.checkWin(hSymbol)){
+            return -10;
+        }
         return 0;
     }
+    Difficulty getDifficulty() const{
+        return difficulty;
+    }
 };
-
 // ==================== Game : Persons 1, 2, 3, 4 ====================
 class Game {
 private:
@@ -239,7 +324,15 @@ public:
         // Person 2
     }
     void handleAIMove(AIPlayer* aiPlayer) {
-        // Person 3
+        int row = -1, col = -1;
+        if(aiPlayer->getDifficulty()==EASY){
+            aiPlayer->getRandomMove(board,row,col);
+        }else{
+            aiPlayer->getBestMove(board,row,col);
+        }
+        if(board.makeMove(row,col,aiPlayer->getSymbol())){;
+            cout << "Computer (" << aiPlayer->getSymbol() << ") plays row " << row+1 << ", and column " << col+1 << endl;
+        }
     }
     bool checkGameEnd() {
         // Person 1
