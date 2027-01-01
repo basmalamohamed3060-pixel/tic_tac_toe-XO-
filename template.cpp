@@ -94,23 +94,38 @@ private:
     Difficulty difficulty;
 
     int minimax(const Board& board, bool isMaximizing) const {
-        // Person 3
+
         return 0;
     }
 
 public:
     AIPlayer(const std::string& name, char symbol, Difficulty difficulty)
         : Player(name, symbol) {
-        // Person 3
+        this->difficulty = difficulty;
     }
     void getMove(int& row, int& col) override {
-        // Person 3
+        // can't use it due to the board constraint.
     }
     void setDifficulty(Difficulty newDifficulty) {
-        // Person 3
+        this->difficulty = newDifficulty;
     }
     void getRandomMove(const Board& board, int& row, int& col) const {
-        // Person 3
+        vector<vector<int>> possibilities;
+        for(int i = 0; i<board.getSize(); i++){
+            for(int j = 0; j<board.getSize(); j++){
+                if(board.getCell(i,j) == ' '){
+                    possibilities.push_back({i,j});
+                }
+            }
+        }
+        if(possibilities.empty()){
+            row = -1;
+            col = -1;
+            return;
+        }
+        int index = rand() % possibilities.size();
+        row = possibilities[index][0];
+        col =possibilities[index][1];
     }
     void getBestMove(Board& board, int& row, int& col) const {
         // Person 3
@@ -120,7 +135,6 @@ public:
         return 0;
     }
 };
-dsds
 // ==================== Game : Persons 1, 2, 3, 4 ====================
 class Game {
 private:
