@@ -202,6 +202,9 @@ public:
         }
         return 0;
     }
+    Difficulty getDifficulty() const{
+        return difficulty;
+    }
 };
 // ==================== Game : Persons 1, 2, 3, 4 ====================
 class Game {
@@ -321,7 +324,15 @@ public:
         // Person 2
     }
     void handleAIMove(AIPlayer* aiPlayer) {
-        // Person 3
+        int row = -1, col = -1;
+        if(aiPlayer->getDifficulty()==EASY){
+            aiPlayer->getRandomMove(board,row,col);
+        }else{
+            aiPlayer->getBestMove(board,row,col);
+        }
+        if(board.makeMove(row,col,aiPlayer->getSymbol())){;
+            cout << "Computer (" << aiPlayer->getSymbol() << ") plays row " << row+1 << ", and column " << col+1 << endl;
+        }
     }
     bool checkGameEnd() {
         // Person 1
